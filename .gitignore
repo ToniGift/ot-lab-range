@@ -1,0 +1,37 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Captures and logs (can contain lab traffic; keep out of the repo)
+*.pcap
+*.pcapng
+*.log
+atomics_log_*.log
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Third-party tools: keep local copies out of this repo
+atomics.py
+clearwater.py
+conveyor_belt.py
+wtp_chlorine_sim.py
+
+# OS / editor
+.DS_Store
+Thumbs.db
+~$*
+.vscode/
+.idea/
+
+# VM images
+*.ova
+*.vdi
+*.vmdk
+*.iso
