@@ -89,3 +89,21 @@ For every diagram or result, be able to answer:
 4. What evidence did the sensor observe?
 5. Which rule or control responded?
 6. What remains invisible or unverified?
+
+## SentinelOT Platform integration
+
+The integration target is **SentinelOT Platform**, the separate 3D visualisation platform—not the separate **SentinelOT** consulting/business repository.
+
+```text
+OT Lab Range simulated plants
+        ↓
+OT Asset Inventory + OT Passive Detection Engine
+        ↓
+Integration adapter or agreed API contract
+        ↓
+SentinelOT Platform
+        ↓
+3D plant state, assets, alerts, timeline, and evidence view
+```
+
+The lab remains the source of truth for simulated plant state, Modbus traffic, asset records, alerts, and attack timelines. SentinelOT Platform should consume lab-generated data rather than static or fabricated demo data. The integration is **Planned** and has not been tested or claimed as working.

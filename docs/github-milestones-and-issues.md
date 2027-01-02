@@ -24,9 +24,9 @@ This document prepares milestone and issue text for later manual creation. It do
 
 ### April 2027 — Segmentation + consulting proof
 
-**Description:** Build VirtualBox OT/HMI/SOC/Attacker zones, pfSense conduits, IEC 62443 case evidence, assessment template, and consulting offer outline.
+**Description:** Build VirtualBox OT/HMI/SOC/Attacker zones, pfSense conduits, IEC 62443 case evidence, assessment template, consulting offer outline, and the planned SentinelOT Platform data contract.
 
-**Acceptance:** HMI is allowed, attacker behavior is blocked or detected as designed, segmentation evidence exists, and the SentinelOT Platform 3D connection is documented without rebuilding it.
+**Acceptance:** HMI is allowed, attacker behavior is blocked or detected as designed, segmentation evidence exists, and the SentinelOT Platform integration contract is documented without rebuilding the platform. Live integration remains untested until evidence exists.
 
 ### May 2027 — Full incident + evaluation + portfolio
 

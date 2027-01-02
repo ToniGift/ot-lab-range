@@ -143,11 +143,42 @@ For each tested exercise, retain:
 - limitations and missed detections;
 - measured metrics only from real runs.
 
-## 11. Framework and consulting notes
+## 11. SentinelOT Platform integration
+
+The target for lab data is **SentinelOT Platform**, the separate 3D visualisation platform. **SentinelOT** remains the separate consulting/business repository.
+
+The intended flow is:
+
+```text
+Simulated Plants
+      ↓
+OT Asset Inventory + OT Passive Detection Engine
+      ↓
+Integration adapter or agreed API
+      ↓
+SentinelOT Platform
+      ↓
+3D plant state, assets, alerts, timeline, and evidence
+```
+
+The lab must remain the source of truth. Do not replace lab-generated events with static demo data. The integration is **Planned**, not implemented or tested.
+
+When the SentinelOT Platform interface is available, use this validation workflow:
+
+1. Start one simulated plant inside the safety boundary.
+2. Capture the local plant state, asset record, alert, and timeline.
+3. Send the approved lab-generated data through the adapter/API.
+4. Compare the SentinelOT Platform display with the local evidence.
+5. Record matching fields, missing fields, failures, and latency.
+6. Save the comparison as integration evidence.
+
+Do not claim integration success until this comparison has been run.
+
+## 12. Framework and consulting notes
 
 Case studies may map observed work to IEC 62443, NIST SP 800-82, and MITRE ATT&CK for ICS. These mappings support learning and communication; they do not certify a real system.
 
-SentinelOT Platform 3D is a separate consulting-demo proof. Document the connection when useful, but do not rebuild it in this repository. `sentinelot.com` is a separate consulting firm; perform a rename/trademark check before using this project for commercial global consulting.
+SentinelOT Platform is a separate consulting-demo proof and the planned visualisation target for lab-generated data. Do not rebuild it in this repository. `sentinelot.com` is a separate consulting firm; perform a rename/trademark check before using this project for commercial global consulting.
 
 ## 12. Completion rule
 

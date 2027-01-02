@@ -35,7 +35,7 @@ Zeek / Suricata / ELK comparison
 Full incident, evaluation, and portfolio release
 ```
 
-The chemical-dosing plant and remaining catalogue are intentionally later work. SentinelOT Platform 3D is a separate consulting-demo proof; this roadmap documents only its connection and does not rebuild it.
+The chemical-dosing plant and remaining catalogue are intentionally later work. SentinelOT Platform is a separate 3D visualisation target for lab-generated data; this roadmap documents the integration and does not rebuild the platform. SentinelOT remains a separate consulting/business repository.
 
 ## January 2027 — Foundation and conveyor MVP
 
@@ -98,9 +98,9 @@ Acceptance criteria: normal HMI traffic produces no alert in the tested fixture,
 | Zones | VirtualBox OT, HMI, SOC, and Attacker zones | **Planned** |
 | Conduits | pfSense rules allowing HMI and blocking the attacker by default | **Planned** |
 | Engineering practice | IEC 62443 zones/conduits, assessment report template, consulting offer outline | **Planned** |
-| Consulting connection | SentinelOT Platform 3D demo relationship documented only | **Planned** |
+| Consulting/platform integration | SentinelOT Platform receives lab-generated plant, asset, alert, and timeline data; SentinelOT remains separate | **Planned** |
 
-Acceptance criteria: HMI traffic is allowed, attacker traffic is blocked or detected according to the test, segmentation evidence is saved, and the assessment template is usable. The SentinelOT demo is not rebuilt here.
+Acceptance criteria: HMI traffic is allowed, attacker traffic is blocked or detected according to the test, segmentation evidence is saved, the assessment template is usable, and SentinelOT Platform displays verified lab-generated data. The SentinelOT Platform itself is not rebuilt here.
 
 ## May 2027 — Full incident, evaluation, and portfolio
 
@@ -129,6 +129,18 @@ Acceptance criteria: an incident report exists, asset inventory is captured befo
 | Chemical plant and remaining catalogue | May | Earlier detection workflow | **Planned** |
 | Full incident/evaluation | May | All preceding evidence | **Planned** |
 | Portfolio polish | May | Honest evaluation results | **Planned** |
+
+## SentinelOT Platform integration plan
+
+The planned integration is a data connection, not a second plant implementation:
+
+1. Define the data contract for plant state, assets, communications, alerts, and timelines.
+2. Build an adapter or use an agreed SentinelOT Platform API when the platform interface is confirmed.
+3. Send only controlled data produced by the simulated lab.
+4. Run A1, A2, A7, and A8 and compare local evidence with the SentinelOT Platform view.
+5. Record field mismatches, unavailable fields, failures, and limitations.
+
+Acceptance requires evidence that the displayed plant state, asset, alert, and timeline match the source lab event. Until that evidence exists, the integration remains **Planned**.
 
 ## Engineering case-study connection
 
