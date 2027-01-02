@@ -2,9 +2,9 @@
 
 ## Purpose
 
-OT Lab Range will provide controlled, reproducible simulated OT data to **SentinelOT Platform**, the separate 3D visualisation platform. The lab will be the data source for the demonstration instead of using static or fabricated demo data.
+OT Lab Range will provide controlled, reproducible simulated OT data to your **SentinelOT Platform**, available at [sentinelot-platform-site.vercel.app](https://sentinelot-platform-site.vercel.app/). The lab will be the data source for the demonstration instead of using static or fabricated demo data.
 
-This repository does not rebuild SentinelOT Platform. **SentinelOT** is treated as the separate consulting/business repository and is not the integration target.
+This repository documents the connection but does not rebuild SentinelOT Platform. The platform interface and ingestion method still need to be confirmed before integration testing.
 
 ## Status
 

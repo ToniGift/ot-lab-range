@@ -145,7 +145,7 @@ For each tested exercise, retain:
 
 ## 11. SentinelOT Platform integration
 
-The target for lab data is **SentinelOT Platform**, the separate 3D visualisation platform. **SentinelOT** remains the separate consulting/business repository.
+The target for lab data is your **SentinelOT Platform**, the separate 3D visualisation platform at [sentinelot-platform-site.vercel.app](https://sentinelot-platform-site.vercel.app/).
 
 The intended flow is:
 
@@ -178,7 +178,7 @@ Do not claim integration success until this comparison has been run.
 
 Case studies may map observed work to IEC 62443, NIST SP 800-82, and MITRE ATT&CK for ICS. These mappings support learning and communication; they do not certify a real system.
 
-SentinelOT Platform is a separate consulting-demo proof and the planned visualisation target for lab-generated data. Do not rebuild it in this repository. `sentinelot.com` is a separate consulting firm; perform a rename/trademark check before using this project for commercial global consulting.
+SentinelOT Platform is your separate platform and the planned visualisation target for lab-generated data. Do not rebuild it in this repository. Any integration still requires a confirmed interface and test evidence.
 
 ## 12. Completion rule
 

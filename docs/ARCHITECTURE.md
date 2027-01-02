@@ -92,7 +92,7 @@ For every diagram or result, be able to answer:
 
 ## SentinelOT Platform integration
 
-The integration target is **SentinelOT Platform**, the separate 3D visualisation platform—not the separate **SentinelOT** consulting/business repository.
+The integration target is your **SentinelOT Platform**, the separate 3D visualisation platform at [sentinelot-platform-site.vercel.app](https://sentinelot-platform-site.vercel.app/).
 
 ```text
 OT Lab Range simulated plants
