@@ -39,11 +39,11 @@ The chemical-dosing plant and remaining catalogue are intentionally later work. 
 
 ## January 2027 — Foundation and conveyor MVP
 
-**Context:** light month because of TCM, job, and hackathon commitments.
+**Context:** light month because of TCM, job, and hackathon commitments. Work begins on 20 January.
 
 | Item | Detail | Status |
 | --- | --- | --- |
-| Repository foundation | Structure, README, ROADMAP, MIT License, safety boundary | **In progress** |
+| Repository foundation | Structure, README, roadmap, MIT License, safety boundary | **In progress** |
 | Conveyor plant | `conveyor-packaging-plant` Modbus simulator and HMI | **Planned** |
 | Case studies | Begin 20 January, weekly 60–90 minute sessions | **Planned** |
 

@@ -45,7 +45,9 @@ flowchart LR
 
 The lab is simulated only and isolated to an authorised environment. It uses no real OT equipment, has no production use, performs no automatic blocking, and cannot shut down real equipment. The attack simulator will allow only `localhost` or private lab IPs from an explicit allowlist, refuse public IPs, refuse real network interfaces by default, and use passive asset inventory before any lab-only active scan. One simulated plant uses Modbus port 502 at a time; local tests use high ports. Flood simulations are rate-limited and capped.
 
-Full January–May roadmap: [ROADMAP.md](ROADMAP.md).
+Full January–May roadmap: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+Operating manual: [docs/MANUAL.md](docs/MANUAL.md).
 
 Engineering case studies: [engineering-case-studies/README.md](engineering-case-studies/README.md).
 
