@@ -1,336 +1,299 @@
-# OT Lab Range — OT Network Security Monitoring and Intrusion Detection System
+# OT Lab Range — OT Network Security Monitoring, Asset Inventory and Intrusion Detection System
 
-An educational, authorized, simulated OT/ICS security range for learning passive network monitoring, Modbus detection, segmentation, and incident-evaluation workflows. This README is the canonical project plan.
+Created by Anthony Afonughe / ToniGift.
 
-## Status and honesty boundary
+OT Lab Range is an original, educational OT/ICS security portfolio project. Simulated conveyor, clean-water, and chemical plants will run inside an isolated lab. **OT Asset Inventory** will discover and list plant assets passively. **OT Range Attack Simulator** will run authorised attack scenarios. **OT Passive Detection Engine**, Zeek, and Suricata will detect activity. **OT Lab Range Dashboard** will show assets, plant status, alerts, timelines, and evidence.
+
+## Current status
 
 | Area | Status |
 | --- | --- |
-| Planning and documentation | **Complete** |
+| Planning and README | **Complete** |
 | MVP implementation | **In progress** |
-| Real OT equipment or production deployment | **Excluded** |
-| Automatic blocking or process shutdown | **Excluded** |
-| Detection metrics and screenshots | **Not yet measured or produced** |
+| Real OT equipment | **Excluded** |
+| Production use | **Excluded** |
+| Automatic blocking or real-equipment shutdown | **Excluded** |
+| Metrics, screenshots, and detection claims | **Not measured until real runs** |
 
-The project is simulated only. It uses no real OT equipment, makes no production-readiness or compliance claim, and does not auto-block traffic, alter packets inline, or shut down a process. Every capability below is explicitly marked **Complete**, **In progress**, or **Planned**; a plan or design is not presented as a working implementation.
+The repository is being built phase by phase. A design, rule, or planned command is not presented as working until it has been run, tested, and supported by evidence.
 
-## Problem
+## Problem and objectives
 
-OT networks often rely on trusted, unauthenticated industrial protocols. A reachable Modbus TCP device may accept reads and writes without proving who sent them, while conventional IT monitoring may miss process-specific behavior. This range makes those risks observable in an isolated environment and practices passive detection without changing the control network.
+Industrial protocols such as Modbus TCP often assume that anything reachable is trusted. A source may read process values or issue writes without authentication, while ordinary IT monitoring may not understand the process consequence. This project makes that problem observable in a controlled simulation.
 
-## Objectives
+Objectives:
 
-- **In progress:** build a passive sensor and detection workflow for simulated OT traffic.
-- **Planned:** establish a Modbus TCP baseline before testing detection rules.
-- **Planned:** detect unauthorized sources, writes, scans, unusual request frequency, and suspicious setpoint changes.
-- **Planned:** provide evidence for detection rate, false-positive rate, alert latency, and repeatability.
-- **Planned:** document segmentation, monitoring, and response concepts using MITRE ATT&CK for ICS, IEC 62443, and NIST SP 800-82.
+- Build original Python simulated plants and an original **OT Range Attack Simulator**.
+- Build **OT Asset Inventory** for passive asset discovery, communication relationships, and change alerts.
+- Build **OT Passive Detection Engine** rules for source, scan, write, frequency, setpoint, unknown-asset, and process events.
+- Build **OT Lab Range Dashboard** views for assets, plant state, alerts, timelines, and evidence.
+- Compare local Python detection with Zeek, Suricata, and later ELK/OpenSearch workflows.
+- Produce reproducible evidence without claiming production protection or compliance.
 
-## Scope
+## Safety boundary
 
-### Included
+These rules are non-negotiable:
 
-- **Planned:** a simulated PLC/SCADA process using Modbus TCP.
-- **In progress:** passive packet capture and protocol-aware inspection.
-- **Planned:** detection rules and a local SQLite event store.
-- **Planned:** a Streamlit dashboard for traffic, alerts, and evaluation results.
-- **Planned:** lab-only simulations of unauthorized writes, address scans, high-frequency requests, and setpoint changes.
-- **Planned:** VM/Docker deployment with pfSense segmentation and a Zeek/ELK monitoring path.
-- **Planned:** learning exercises from Modbus foundations through detection, defence, recovery, and framework mapping.
+- Simulated plants only, in an isolated authorised lab.
+- No real OT equipment, production use, or real safety-system control.
+- No automatic blocking and no shutdown of real equipment.
+- The attack simulator targets only `localhost` or private lab IPs from an explicit allowlist.
+- Public IPs are refused.
+- Real network interfaces are refused by default.
+- Asset inventory is passive first; active discovery is allowed only against the lab allowlist.
+- One simulated plant uses Modbus port 502 at a time; local tests use high ports.
+- A6 flood simulation is rate-limited and capped by time and packet count.
+- A13 safety-system tampering is simulation and demonstration only.
+- Status is labelled **planned**, **in progress**, **built**, or **tested**.
+- Metrics, screenshots, detections, and completion are not claimed until real evidence exists.
 
-### Excluded
+## Architecture
 
-- Real PLCs, SCADA systems, plants, or safety systems.
-- Production deployment, compliance certification, or claims of protection against real incidents.
-- Inline packet modification, automatic blocking, emergency shutdown, or process control.
-- Destructive testing outside the isolated lab.
-
-## Simulated architecture
-
-The MVP data path is:
-
-```text
-Simulated PLC/SCADA
-        │  Modbus TCP
-        ▼
-Passive sensor (no control writes)
-        ▼
-Detection engine
-        ▼
-SQLite event and alert store
-        ▼
-Streamlit dashboard
+```mermaid
+flowchart LR
+    A[OT Range Attack Simulator] --> P[Simulated Plants]
+    H[HMI / SCADA Normal Operator] --> P
+    P --> T[Passive Sensor: Zeek / Suricata]
+    T --> I[OT Asset Inventory]
+    T --> D[OT Passive Detection Engine]
+    D --> S[SQLite / ELK or OpenSearch]
+    I --> S
+    S --> B[OT Lab Range Dashboard / Evidence]
+    V[VirtualBox internal networks, zones and conduits] -. later .-> P
+    F[pfSense segmentation] -. later .-> V
 ```
 
-The planned VM topology adds segmentation around that path:
+The intended MVP data path is:
 
 ```text
-Engineering / DMZ ── pfSense conduit ── OT zone
-       │                                  │
-       │                                  ├── simulated PLCs / plants
-       │                                  └── passive Monitor VM
-       │
-IT / attacker zone ── blocked by default ──┘
+Simulated PLC/SCADA traffic
+        -> passive sensor
+        -> OT Asset Inventory and OT Passive Detection Engine
+        -> SQLite event store
+        -> OT Lab Range Dashboard and evidence
 ```
 
-### Planned VM layout
+VirtualBox internal networks, zones, conduits, and pfSense are later isolation and segmentation stages. The sensor remains passive and does not issue control writes.
 
-| VM or host | Role | Network | Status |
-| --- | --- | --- | --- |
-| pfSense | Router and firewall enforcing conduits | All three zones | **Planned** |
-| OT-Zone | Simulated PLCs and plants | `intnet-ot` | **Planned** |
-| Kali | Authorized lab attack exercises and tooling | `intnet-it` | **Planned** |
-| Monitor | Passive Zeek/ELK monitoring and packet evidence | `intnet-ot`, promiscuous mode | **Planned** |
-| Host or Docker network | Lightweight MVP execution option | Isolated local network | **In progress** |
+## Simulated plants
 
-### Planned zones and conduits
+### `conveyor-packaging-plant` — **Phase 1 target**
 
-| Network | Represents | Example subnet | Status |
-| --- | --- | --- | --- |
-| `intnet-eng` | Engineering / DMZ | `192.168.10.0/24` | **Planned** |
-| `intnet-ot` | OT / process zone | `192.168.20.0/24` | **Planned** |
-| `intnet-it` | IT / authorized lab attacker | `192.168.30.0/24` | **Planned** |
+Planned simulated registers `40020–40029` cover motor run, speed setpoint, actual speed, photo-eye count, reject gate, emergency-stop state, and alarm state. The HMI will provide start, stop, speed, and status views. The plant will use a one-second process loop and a high Modbus test port during local development.
 
-- **Planned:** Engineering → OT permits only the documented Modbus TCP path on port 502.
-- **Planned:** OT → anywhere is blocked; simulated plants do not need outbound access.
-- **Planned:** IT → OT is blocked by default, then opened only for a controlled exercise and closed again for the segmentation proof.
-- **Planned:** the Monitor VM uses promiscuous mode so passive monitoring can observe OT-zone traffic.
+### `clean-water-tank-plant` — **Phase 2 target**
 
-## Technologies
+Planned simulated registers `40001–40010` cover level, pump, inlet and outlet valves, high and low alarms, and level setpoint. The HMI will show level and equipment state. Tests will verify that the level rises and falls and that alarms respond to simulated conditions.
 
-| Technology | Intended use | Status |
+### `chemical-dosing-plant` — **Phase 9 target**
+
+Planned simulated fields cover dosing pump, tank level, pH, temperature, dosing setpoint, and alarm state. It is a later safe simulation; no real chemical equipment or process is involved.
+
+## Original project systems
+
+| System | Responsibility | Status |
 | --- | --- | --- |
-| Python | Simulated processes, detection logic, and evaluation tooling | **In progress** |
-| Modbus TCP | Simulated PLC/SCADA protocol and baseline traffic | **In progress** |
-| Wireshark | Packet inspection and evidence review | **Planned** |
-| Suricata | Optional protocol-aware IDS comparison | **Planned** |
-| Streamlit | Investigation and evaluation dashboard | **Planned** |
-| SQLite | Local event, alert, and evaluation store | **Planned** |
-| Virtual machines / Docker | Isolated lab execution | **Planned** |
-| pfSense | Segmentation and default-deny conduits | **Planned** |
-| Zeek / ICSNPP / ELK | Passive OT monitoring, shipping, search, and dashboards | **Planned** |
+| **OT Range Attack Simulator** | Original Python CLI for allowlisted, dry-run-first attack scenarios and JSON evidence | **Planned** |
+| **OT Asset Inventory** | Passive asset and communication inventory from logs, pcaps, and simulator traffic | **Planned** |
+| **OT Passive Detection Engine** | Original Python rules and event normalisation | **Planned** |
+| **OT Lab Range Dashboard** | Streamlit assets, plant status, alerts, timelines, and evidence views | **Planned** |
 
-## Simulated plants and learning path
+Third-party tools such as Zeek, Suricata, Wireshark, ELK/OpenSearch, VirtualBox, pfSense, and protocol libraries will be credited separately. No third-party attack-tool code will be copied into this project.
 
-These are educational process models, not real equipment. Their purpose is to connect a network event to a simulated process consequence.
+## OT Asset Inventory
 
-| Plant or exercise | Learning focus | Status |
-| --- | --- | --- |
-| Clearwater water tank and booster pump | Read registers, understand scaling, observe pump and level effects | **Planned** |
-| Conveyor and VFD thermal model | Relate a speed setpoint write to an overload response | **Planned** |
-| Chlorine dosing process | Study setpoints, clamps, interlocks, and recovery reasoning | **Planned** |
-| Modbus reconnaissance and device fingerprinting | Identify units, registers, and function codes | **Planned** |
-| Network segmentation exercise | Compare permitted, blocked, and detected traffic | **Planned** |
-| Detect–defend–recover exercise | Run one simulated incident from alert to restoration | **Planned** |
+**OT Asset Inventory** will start with passive discovery from Zeek `conn`/Modbus logs, packet captures, and simulator traffic. Active scans are optional lab-only exercises against the allowlist.
 
-### Beginner-to-expert progression
+### Asset fields
 
-1. **Foundations — Planned:** learn Modbus data tables, register scaling, unauthenticated access, and register maps.
-2. **One write, one consequence — Planned:** connect a single simulated setpoint write to a simulated process effect.
-3. **Safety layers — Planned:** examine how controller-resident clamps and interlocks can fail when the controller is already compromised.
-4. **Network attacks and segmentation — Planned:** perform authorized lab-only capture/replay and rogue-master exercises, then prove the conduit blocks them when closed.
-5. **Detect, defend, recover — Planned:** write a rule, investigate the alert, contain the simulated source, restore safe simulated values, and document gaps.
+The planned SQLite asset record includes:
+
+`asset_id`, `name`, `type`, `IP`, `MAC` when available in the lab, `protocol`, `port`, simulated vendor/model, simulated firmware, Purdue level, zone, owner, criticality, `first_seen`, `last_seen`, approved master, communication partners, and risk notes.
+
+Asset types include PLC, HMI, sensor, workstation, and firewall. Modbus TCP and its port are recorded explicitly.
+
+### Inventory features
+
+- Known asset list.
+- New or unknown device alert.
+- Unauthorised Modbus master alert.
+- Asset IP or protocol change alert.
+- Communication-flow data for HMI → conveyor PLC, HMI → clean-water PLC, and attacker → PLC blocked or detected.
+- CSV and JSON inventory export.
+- Dashboard asset table with zone, Purdue-level, and criticality filters.
+- Comparison of passive inventory with A1/A2 active-scan results.
 
 ## Attack catalogue
 
-All entries are simulated, authorized lab exercises. “Planned” means not claimed as implemented here.
+All scenarios are simulated and allowlist-protected. The status column is intentionally conservative.
 
-| ID | Exercise | Example ATT&CK for ICS mapping | Status |
-| --- | --- | --- | --- |
-| A1 | Modbus reconnaissance / device fingerprint | T0846, T0888 | **Planned** |
-| A2 | Read process values | T0801 | **Planned** |
-| A3 | Single setpoint write | T0836 | **Planned** |
-| A4 | Clamp defeat and interlock bypass sequence | T0836, T0878; imperfect fit noted | **Planned** |
-| A5 | Simulated sensor or HMI value manipulation | T0832, T0856 | **Planned** |
-| A6 | Address-space scan / tag mapping | T0846 | **Planned** |
-| A7 | ARP spoof and Modbus capture/replay in the VM lab | T0830, T0831 | **Planned** |
-| A8 | Unauthorized master from the IT zone | T0886, T0859 | **Planned** |
-| A9 | Repeating hold-write persistence | T0831, T0889 | **Planned** |
-| A10 | Mass coil zero or flip | T0813, T0881 | **Planned; lab-only** |
-| A11 | Register fuzzing with junk values | T0837, T0831 | **Planned; lab-only** |
-| A12 | Second-protocol command against a simulated target | T0855 | **Planned** |
-| A13 | Simulated PLC program download or logic change | T0843, T0889 | **Planned; lab-only** |
-| A14 | Connection exhaustion / flood | T0814 | **Planned; strictly lab-only** |
+| ID | Name | Target | Method | Simulated effect | Inventory impact | Detection | MITRE ATT&CK for ICS | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | `network-discovery` | Lab network | Discover allowlisted lab hosts | Finds simulated endpoints | New communication candidate | Discovery pattern | T0846 | **Planned** |
+| A2 | `modbus-scan` | Simulated PLCs | Query allowlisted Modbus units/registers | Maps test address space | Adds protocol/partner evidence | Scan threshold | T0846 | **Planned** |
+| A3 | `passive-sniffing` | Lab traffic | Capture authorised lab packets | No process change | Enriches passive records | Capture and flow evidence | T0842 | **Planned** |
+| A4 | `mitm-simulation` | VM lab path | Simulate an authorised lab intermediary | Demonstrates altered path | Communication-path change | ARP/path anomaly | T0830 | **Planned** |
+| A5 | `replay-attack-simulation` | Simulated PLC | Replay captured lab request | Repeats a test command | Repeated partner activity | Replay cadence/write rule | T0831 | **Planned** |
+| A6 | `dos-flood-simulation` | Lab-only target | Capped, rate-limited flood | Simulated availability stress | Connection-rate change | Flood threshold | T0814 | **Planned; lab-only** |
+| A7 | `unauthorised-setpoint-write` | Clean-water plant | Write an allowlisted test setpoint | Changes simulated setpoint | Unknown/unapproved master or write | Unauthorised write/setpoint rule | T0836 | **Planned** |
+| A8 | `conveyor-stop` | Conveyor plant | Issue a simulated stop command | Stops simulated conveyor | Command and partner change | Stop outside maintenance window | T0813 | **Planned** |
+| A9 | `hmi-manipulation-simulation` | HMI/process model | Alter simulated displayed state | Misleads the simulated operator | HMI relationship evidence | Process/HMI anomaly | T0832 | **Planned** |
+| A10 | `historian-tampering-simulation` | Test history | Alter simulated records only | Changes lab evidence fixture | Data-integrity change | Evidence integrity check | T1565.001 | **Planned** |
+| A11 | `logic-download-simulation` | Simulated PLC | Demonstrate a test logic change | Changes simulated logic state | PLC change event | Program-change rule | T0843 | **Planned** |
+| A12 | `firmware-tampering-simulation` | Simulated device | Demonstrate a firmware-state event | Changes simulated metadata only | Firmware field change | Asset-change alert | T0839 | **Planned** |
+| A13 | `safety-system-tampering-simulation` | Simulated safety layer | Demonstrate a test interlock change | Changes simulation state only | Criticality/risk change | Safety-state alert | T0878 | **Planned; demonstration only** |
+| A14 | `credential-abuse-simulation` | Lab identity fixture | Use a test credential in the lab | Simulated access event | Owner/source relationship change | Identity/source rule | T0859 | **Planned** |
 
-Priority is A7 and A8 after segmentation, then A12, then A13. A14 is last and optional because it is disruptive even in a lab and adds less learning value. Do not build exercises that depend on real products or real-world exploitation.
+The exact technique mapping will be reviewed against MITRE ATT&CK for ICS when each scenario is implemented. A mapping is not evidence that the underlying scenario is built.
 
 ## Detection plan
 
-The detection path is passive. It observes traffic and records evidence; it does not send control writes or enforce a shutdown.
+### OT Passive Detection Engine rules
 
-### MVP rules
+The local detector will begin with fixtures and simulator events, then consume Zeek and Suricata outputs.
 
-| Detection case | Evidence | Planned rule |
-| --- | --- | --- |
-| Unauthorized source / master | Modbus request from an unapproved source | Alert when the source is not in the approved-master set. |
-| Unauthorized write | Modbus write function code 5, 6, 15, 16, 22, or 23 | Alert on writes from an unapproved source and record unit, address, and function code. |
-| Scan / reconnaissance | Many units, registers, or targets from one source in a short window; device-ID requests | Alert when distinct targets exceed a documented threshold. |
-| Abnormal frequency | Repeating identical requests or writes faster than baseline | Alert on cadence outside the normal baseline. |
-| Suspicious setpoint change | Write to a configured setpoint register or out-of-range value | Alert and preserve the packet/event evidence for review. |
-| Mass write or fuzzing | Burst of writes across many addresses | Alert when source write count or address diversity exceeds threshold. |
+- Unauthorised source or master issuing a Modbus write.
+- Modbus function codes 5, 6, 15, and 16 from a source that is not the approved HMI/master.
+- Unsafe or out-of-window setpoint changes.
+- Conveyor stop outside a maintenance window.
+- Scan patterns and high address diversity.
+- Flood threshold with capped rate and duration.
+- Write activity from an unknown asset.
+- Asset IP, protocol, or communication-partner changes.
+- Normal HMI traffic should remain below alert thresholds.
 
-### Planned Zeek/ELK path
+### Evidence sources
 
-1. **Planned:** Zeek with ICSNPP Modbus parsing on the Monitor VM.
-2. **Planned:** add DNP3, S7comm, EtherNet/IP, BACnet, or other parsers only as protocols are added.
-3. **Planned:** ship Zeek JSON logs through Filebeat to Logstash/Elasticsearch and review them in Kibana.
-4. **Planned:** retain `.pcap` captures for Wireshark review and repeatable offline analysis.
-5. **Planned:** compare the local detection engine with Suricata where protocol coverage is useful.
+- Python detector fixtures.
+- Zeek `conn` and Modbus/ICSNPP logs.
+- Suricata alerts and packet metadata.
+- Wireshark/tshark review.
+- Simulator event logs and before/after register values.
+- SQLite and later ELK/OpenSearch records.
 
-### Known blind spots
+## Exercises
 
-- A malicious write from an approved host may look legitimate to a passive source-based detector.
-- A packet stopped by segmentation never reaches the OT sensor, so the sensor cannot alert on it.
-- A process-model or HMI manipulation may not appear as a network write.
-- Protocol parsers may omit fields or unsupported protocol messages; packet evidence and limitations must be retained.
+1. **Asset inventory baseline:** discover the simulated conveyor, clean-water plant, HMI, and sensor.
+2. **First detection:** run A7 against the clean-water setpoint and investigate the alert.
+3. **Conveyor stop:** run A8 and compare plant state, alert, and asset communication evidence.
+4. **Unknown device:** introduce a new allowlisted attacker IP and verify the inventory alert.
+5. **MITM/replay:** run A4/A5 in the isolated lab and compare path and replay evidence.
+6. **Scan and flood:** run A1/A2/A6 with scan limits and flood caps.
+7. **Full incident:** discovery → scan → unknown asset → setpoint write → conveyor stop → detection → report.
 
-## Three-week MVP plan
+## Tooling
 
-### Week 1 — Lab and baseline (**In progress**)
+Python, `pymodbus`, Wireshark/tshark, Zeek, Suricata, ELK/OpenSearch later, VirtualBox, pfSense later, SQLite, Streamlit, and pytest.
 
-- **Planned:** stand up the simulated PLC/SCADA endpoint in an isolated VM or Docker network.
-- **In progress:** capture representative Modbus TCP traffic with a passive sensor.
-- **Planned:** document normal sources, function codes, registers, request frequency, and expected setpoints.
-- **Planned:** record the bind addresses, network isolation, and approved-master assumptions.
+## Evidence rules
 
-### Week 2 — Detection rules (**Planned**)
+Every completed exercise must retain the evidence needed to reproduce the claim:
 
-- **Planned:** implement unauthorized source/master detection.
-- **Planned:** implement write and setpoint detection.
-- **Planned:** implement scan and address-diversity detection.
-- **Planned:** implement abnormal-frequency and repeating-write detection.
-- **Planned:** create repeatable simulated test cases for each rule.
+- packet capture where applicable;
+- raw and normalised logs;
+- asset inventory CSV/JSON;
+- screenshots only after they are actually produced;
+- before/after simulated register values;
+- alert details and source evidence;
+- an event timeline;
+- test output and limitations;
+- metrics only after they have been measured from real runs.
 
-### Week 3 — Dashboard, evaluation, and tests (**Planned**)
+## How to run the MVP
 
-- **Planned:** build Streamlit views for baseline traffic, alerts, rule evidence, and test outcomes.
-- **Planned:** store normalized events, alerts, and evaluation results in SQLite.
-- **Planned:** run repeatable scenarios and document detection, false positives, latency, and limitations.
-- **Planned:** verify that the sensor remains passive and takes no blocking or shutdown action.
+The MVP is not yet a verified runnable release. The planned Phase 1 flow is:
 
-## Deliverables
+1. Create a Python virtual environment and install the pinned requirements.
+2. Start `conveyor-packaging-plant` on a high local Modbus port.
+3. Start its simulated HMI in the same isolated local lab.
+4. Run the OT Range Attack Simulator in dry-run mode against the allowlist.
+5. Require explicit confirmation for a simulated write or stop command.
+6. Save JSON evidence, before/after registers, and test output.
+7. Run pytest and record the result before describing the phase as tested.
 
-- **Planned:** isolated simulated PLC/SCADA Modbus TCP lab.
-- **Planned:** passive sensor and documented baseline capture.
-- **Planned:** detection engine with documented rules and test cases.
-- **Planned:** SQLite schema for events, alerts, and evaluation outcomes.
-- **Planned:** Streamlit investigation and evaluation dashboard.
-- **Planned:** VM/Docker deployment notes, pfSense conduit rules, and Zeek/ELK comparison path.
-- **Planned:** evaluation report covering results, false positives, latency, limitations, and reproducibility.
-- **Complete:** this single canonical project plan, including framework mappings and progress criteria.
+Verified commands will be added here after Phase 1 is implemented and tested. Until then, do not treat this section as a working runbook.
 
-## Success criteria
+## Phased roadmap
 
-Success will be measured after the MVP is built and tested. No performance metrics, screenshots, or working claims are asserted now.
+Only phases with real tests and evidence may be marked built or tested.
 
-- **Planned measurement:** detection rate for each simulated unauthorized-source, write, scan, frequency, and setpoint scenario.
-- **Planned measurement:** false-positive rate against the Week 1 normal baseline.
-- **Planned measurement:** alert latency from observed traffic to dashboard-visible alert.
-- **Planned measurement:** repeatability across documented test runs.
-- **Planned verification:** packet evidence and dashboard behavior show the sensor is passive and performs no auto-block or shutdown action.
+### Phase 0 — Repository foundation, README, and LICENSE (**In progress**)
 
-## Defence, response, and recovery
+Target structure:
 
-### Defensive controls
+```text
+plants/ simulator/ hmi/ attacks/ inventory/ detection/
+dashboard/ evidence/ docs/ tests/
+```
 
-| Control | Purpose | Status |
-| --- | --- | --- |
-| pfSense zones and conduits | Restrict IT/engineering/OT paths with default-deny rules | **Planned** |
-| Approved-master allow-list | Limit which source may issue Modbus commands | **Planned** |
-| Passive monitoring and alerting | Detect activity that reaches the OT sensor | **In progress** |
-| Read-only-by-default exercises | Reduce accidental writes during reconnaissance | **Planned** |
-| Protocol-aware inspection | Identify unusual function codes, scans, and writes | **Planned** |
-| Change-window procedure | Distinguish approved maintenance from unexpected changes | **Planned** |
-| Independent safety discussion | Show why safety should not rely only on a compromised PLC | **Planned** |
+Add requirements, `.gitignore`, allowlist configuration examples, MIT License attribution, README status rules, and initial tests. The requested folders and tests are not claimed complete until they exist and run.
 
-### Incident drill (**Planned**)
+### Phase 1 — `conveyor-packaging-plant` MVP (**Planned**)
 
-1. **Detect:** identify an alert for an unauthorized simulated write and record time and source.
-2. **Triage:** compare source, destination, function code, register, and baseline evidence.
-3. **Contain:** close or restrict the simulated conduit at pfSense; do not claim the passive sensor blocked it.
-4. **Recover:** restore simulated setpoints and interlock state through an authorized lab procedure.
-5. **Review:** compare packet, detector, and process evidence; record what fired, what was missed, and what control would help.
+Build the Python Modbus conveyor PLC, registers `40020–40029`, one-second logic, HMI start/stop/speed/status, emergency-stop simulation, and high test port. Acceptance requires that it runs, HMI speed works, emergency stop is simulated, and tests pass.
 
-## Framework alignment
+### Phase 2 — `clean-water-tank-plant` (**Planned**)
 
-### MITRE ATT&CK for ICS (**Planned mapping**)
+Build the Python Modbus clean-water PLC, registers `40001–40010`, level/pump/valves/alarms/setpoint, HMI, level rise/fall behavior, and tests.
 
-Attack exercises are mapped to relevant techniques in the attack catalogue, including discovery, monitor process state, modify parameter, manipulation of control, adversary-in-the-middle, remote services, denial of control, and denial of service. These are educational mappings, not claims that the lab covers every technique.
+### Phase 3 — OT Range Attack Simulator (**Planned**)
 
-### IEC 62443 (**Planned practice, not certification**)
+Build the original Python CLI with allowlist enforcement, public-IP refusal, real-interface refusal by default, dry-run mode, write confirmation, and JSON before/after evidence. Implement A1, A2, A5, A6, A7, and A8 first.
 
-- **Zones and conduits:** pfSense separates engineering, OT, and IT networks; the documented Modbus conduit is default-deny everywhere else.
-- **FR1 / Identification and Authentication Control:** Modbus has no built-in authentication; approved-master controls are compensating lab controls.
-- **FR2 / Use Control:** only the approved path may issue commands.
-- **FR3 / System Integrity:** setpoint writes, bypasses, and replays are detected and reviewed.
-- **FR4 / Data Confidentiality:** cleartext Modbus recon demonstrates weak confidentiality.
-- **FR5 / Restricted Data Flow:** segmentation is tested by permitted and blocked paths.
-- **FR6 / Timely Response to Events:** detection and the response drill exercise alert handling.
-- **FR7 / Resource Availability:** resource-exhaustion scenarios remain strictly lab-only.
+### Phase 4 — OT Asset Inventory (**Planned**)
 
-Running these exercises is practice against IEC 62443 concepts, not certification or compliance.
+Build passive inventory from simulator, Zeek, pcap, and log fixtures; SQLite `assets` and `communications` tables; known/new/unknown asset alerts; unauthorised-master and changed-asset alerts; CSV/JSON export; and communication-flow data.
 
-### NIST SP 800-82 (**Planned practice, not certification**)
+### Phase 5 — OT Passive Detection Engine (**Planned**)
 
-The plan addresses OT-specific availability and safety priorities, network architecture and segmentation, boundary protection, monitoring, access control, incident response, and risk management. The lab cannot demonstrate governance, supply-chain, physical-security, or full organizational controls.
+Implement fixture-first rules for unauthorised writes, Modbus function codes, unsafe setpoints, conveyor stops outside maintenance, scan patterns, capped flood thresholds, and unknown-asset writes. Add MITRE mappings and tests before Zeek/Suricata integration.
 
-## Roadmap and progress tracker
+### Phase 6 — Dashboard and evidence (**Planned**)
 
-Each phase is **Planned** until evidence is recorded. Do not mark a phase complete based only on design.
+Build Streamlit views for assets and filters, communication flows, conveyor and clean-water status, alerts, timelines, before/after values, and exercise pass/fail evidence.
 
-- [ ] **Phase 0 — Baseline (Planned):** confirm simulated plants and safe exercises run in isolation.
-- [ ] **Phase 1 — Segmentation (Planned):** build VirtualBox or Docker networks and pfSense default-deny; prove Engineering → OT works and IT → OT is blocked.
-- [ ] **Phase 2 — OT zone (Planned):** place simulated plants in the OT zone and verify the approved path.
-- [ ] **Phase 3 — Detection side (Planned):** build the passive sensor, Zeek/ICSNPP, optional Filebeat/ELK path, and first dashboard evidence.
-- [ ] **Phase 4 — Network exercises (Planned):** run A7 and A8; record permitted, blocked, and detected outcomes.
-- [ ] **Phase 5 — Rules and recovery (Planned):** cover unapproved write, unapproved master, scan, frequency, and setpoint rules; complete one detect-to-recover drill.
-- [ ] **Phase 6 — Second protocol (Planned):** add one non-Modbus target and detect a command against it.
-- [ ] **Phase 7 — Framework write-up (Planned):** map exercises to ATT&CK for ICS, IEC 62443, and NIST SP 800-82 with evidence and limitations.
+### Phase 7 — VirtualBox zones and segmentation (**Planned**)
 
-### Protocol expansion (**Future / Planned**)
+Create OT, HMI, SOC, and Attacker zones with pfSense conduits. Allow HMI traffic, block the attacker by default, keep the sensor passive, and retain logs/screenshots proving the segmentation behavior.
 
-Add one protocol at a time: target, authorized exercise, detection, test, and documentation must precede the next protocol.
+### Phase 8 — Zeek, Suricata, and ELK/OpenSearch (**Planned**)
 
-| Protocol | Planned target | Planned exercise | Planned detection |
-| --- | --- | --- | --- |
-| S7comm | OpenPLC or a `python-snap7` server | Read/write a data block in the lab | ICSNPP S7comm or packet analysis |
-| OPC UA | `asyncua` server with test nodes | Browse and write a test node | ICSNPP OPC UA or packet analysis |
-| BACnet | `bacpypes3` test device | Discovery and test setpoint write | ICSNPP BACnet or packet analysis |
-| IEC 60870-5-104 | Isolated test server | Test control command | Custom parser or pcap analysis if needed |
+Add Zeek Modbus/ICSNPP parsing, Suricata rules, ELK/OpenSearch storage, detector comparison, and inventory generation from real Zeek logs. Claims require A2, A7, A8, and unknown-asset evidence.
 
-S7comm is the preferred first expansion, followed by OPC UA, BACnet, and IEC-104. IEC-104 detection may require custom parsing and must retain that limitation explicitly.
+### Phase 9 — Chemical dosing plant and remaining catalogue (**Planned**)
 
-## Risks and mitigation
+Build the safe chemical-dosing simulation and implement A3, A4, and A9–A14 as controlled simulations with explicit status, tests, detection behavior, and limitations.
 
-| Risk | Mitigation | Status |
-| --- | --- | --- |
-| Simulated traffic does not represent every OT environment | State assumptions, keep scenarios reproducible, and document coverage gaps | **Planned** |
-| Baseline is too narrow or changes over time | Capture multiple normal runs and version baseline assumptions | **Planned** |
-| False positives make alerts unusable | Tune thresholds against normal traffic and report trade-offs | **Planned** |
-| Lab is exposed to a real network | Use isolated VM/Docker networks, pfSense default-deny, and bind-address checks | **Planned** |
-| Passive monitoring is mistaken for prevention | Label the sensor and dashboard; keep blocking and shutdown excluded | **In progress** |
-| Parser limitations hide activity | Retain packet evidence and record blind spots | **Planned** |
+### Phase 10 — Full incident, evaluation, and portfolio release (**Planned**)
 
-## Future work
+Produce Exercise 7 incident reporting, asset inventory before/during/after, MITRE mapping, measured metrics, screenshots or GIFs only if actually produced, CI results, and a versioned release only when the evidence supports it.
 
-- **Planned:** add simulated OPC UA and S7comm coverage, followed by BACnet and IEC-104 as capacity allows.
-- **Planned:** export alerts to a SIEM.
-- **Planned:** add an asset inventory and approved-master registry.
-- **Planned:** compare the local detection path with Zeek/ELK and Suricata workflows.
-- **Planned:** expand process-anomaly detection to complement source- and protocol-based rules.
+## Progress tracker
+
+- [ ] Phase 0 repository structure, requirements, allowlist examples, tests, README, and LICENSE
+- [ ] Phase 1 conveyor plant runs on a high test port with HMI and tests
+- [ ] Phase 2 clean-water plant runs with level, pump, valves, alarms, HMI, and tests
+- [ ] Phase 3 attack simulator enforces safety boundaries and produces JSON evidence
+- [ ] Phase 4 passive OT Asset Inventory stores assets/communications and exports CSV/JSON
+- [ ] Phase 5 detection fixtures alert on A2/A7/A8/unknown asset without alerting on normal HMI traffic
+- [ ] Phase 6 dashboard displays assets, flows, plants, alerts, timeline, and exercise evidence
+- [ ] Phase 7 zones and pfSense segmentation are proven with logs/screenshots
+- [ ] Phase 8 Zeek/Suricata/ELK or OpenSearch evidence is integrated
+- [ ] Phase 9 chemical plant and remaining A1–A14 catalogue are tested honestly
+- [ ] Phase 10 full incident report, measured evaluation, CI, and portfolio release
+
+## Limitations
+
+The plants are simulations and cannot establish the safety, reliability, or compliance of a real OT environment. Passive monitoring cannot infer intent from every approved source, and blocked traffic may never reach the sensor. Parser coverage, simulated process fidelity, baseline size, and local-only evidence are limitations that must be recorded with each result.
 
 ## References
 
 - [MITRE ATT&CK for ICS](https://attack.mitre.org/matrices/ics/)
 - [NIST SP 800-82 Rev. 3](https://csrc.nist.gov/pubs/sp/800/82/r3/final)
-- [Zeek ICSNPP parsers](https://github.com/cisagov/icsnpp)
+- [Zeek ICSNPP](https://github.com/cisagov/icsnpp)
 - IEC 62443: zones, conduits, security levels, and foundational requirements
-- Existing VM and lab design details are now consolidated in this README.
+- Wireshark/tshark, Suricata, VirtualBox, pfSense, Streamlit, SQLite, pytest, and `pymodbus` documentation
 
-## Safety and authorization
+## Licence and credits
 
-Run all simulations inside isolated virtual or container networks. Never expose a simulator or generated traffic to equipment, networks, or systems you do not own or have explicit authorization to test. This repository does not control real OT and does not provide an automatic safety response.
-
-## License
-
-Original work in this repository is under the MIT License (see [LICENSE](LICENSE)). That license does not cover third-party tools.
+This project is original work by Anthony Afonughe / ToniGift. It is licensed under the MIT License. People may copy and modify the project only while keeping the copyright and licence notice. Third-party tools and references remain subject to their own licences and are credited separately.
