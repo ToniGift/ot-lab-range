@@ -1,5 +1,8 @@
 # Documentation pointer
 
-The project plan has been consolidated into the repository [README.md](../README.md), which is now the single canonical source of truth for scope, architecture, status, roadmap, detection plan, framework alignment, and evaluation criteria.
+The detailed project plan is now split into two canonical documents:
 
-This file is retained as a compatibility pointer for existing links. Do not add a competing roadmap here; update the canonical README instead.
+- [README.md](../README.md) — concise repository home page and scope.
+- [ROADMAP.md](../ROADMAP.md) — full January–May 2027 programme, dependencies, deliverables, and acceptance criteria.
+
+Engineering case-study planning lives in [engineering-case-studies/README.md](../engineering-case-studies/README.md). This file remains only for compatibility with existing links; do not add a competing roadmap here.
