@@ -1,5 +1,9 @@
 # Documentation pointer
 
-The project plan has been consolidated into the repository [README.md](../README.md), which is now the single canonical source of truth for scope, architecture, status, roadmap, detection plan, framework alignment, and evaluation criteria.
+The documentation is now organised under `docs/`:
 
-This file is retained as a compatibility pointer for existing links. Do not add a competing roadmap here; update the canonical README instead.
+- [ROADMAP.md](ROADMAP.md) — full January–May 2027 programme.
+- [MANUAL.md](MANUAL.md) — operating manual and weekly workflow.
+- [GitHub milestones and issues](github-milestones-and-issues.md) — prepared tracking text only.
+
+The concise project home page remains [README.md](../README.md). This file is retained for compatibility with existing links; do not add a competing roadmap or manual here.
